@@ -1,0 +1,111 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HuME Home ❤️</title>
+    <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <div class="navbar">
+        <h1 id="logo">Hu♡ME❤️</h1>
+        <button onclick="logout()" class="logout-btn">Logout</button>
+        <button onclick="window.location.href='profile.html'" class="profile-btn">My Profile</button>
+    </div>
+
+    <!-- Main Content Layout Split -->
+    <div class="main-container" style="display: flex; gap: 25px; align-items: flex-start; max-width: 1400px; margin: 0 auto; padding: 20px;">
+        
+        <!-- LEFT COLUMN: Post Creation & Feed Stream -->
+        <div class="left-main-content" style="flex: 2;">
+            <div class="upload-section">
+                <h3>Create a New Post</h3>
+                <form id="uploadForm" onsubmit="uploadPost(event)">
+                    <input type="file" id="post-image-file" accept="image/*" required>
+                    <input type="text" id="post-caption" placeholder="Write a caption..." required>
+                    <button type="submit">Upload Post 📸</button>
+                </form>
+            </div>
+
+            <div class="feed-section">
+                <h3 id="feedText">Your Feed</h3>
+                <div id="feed"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Widgets Panel (Suggestions, Chat, Voice Channel) -->
+        <div class="right-widgets-sidebar" style="flex: 1; display: flex; flex-direction: column; gap: 20px;">
+            
+            <!-- 1. Dynamic Suggested Accounts List -->
+            <div class="suggestions-box" style="padding: 15px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+                <h3 style="color: #fff; margin-bottom: 15px; font-size: 1.1rem;">✨ Suggested Accounts</h3>
+                <div id="suggested-users"><!-- Loaded dynamically via feed.js --></div>
+            </div>
+
+            <!-- 2. Chat Box UI -->
+            <div class="chat-wrapper" style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="chat-container" style="background: rgba(0, 0, 0, 0.15); padding: 15px; border-radius: 10px;">
+                    <h3>HuME Live Global Chat 💬</h3>
+                    <div id="chat-window">
+                        <div id="output"></div>
+                    </div>
+                    <div class="chat-input-box">
+                        <input type="text" id="chat-message" placeholder="Type a message...">
+                        <button id="send-chat" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+
+                <!-- 3. Presence Directory Panel -->
+                <div class="online-panel" style="background: #2222227d; padding: 20px; border-radius: 10px;">
+                    <h3 style="color: #2ed573; font-size: 1.1rem; margin-bottom: 15px;">Online Active 💚</h3>
+                    <ul id="user-list" style="list-style: none; padding: 0; margin: 0; color: #2da0b7;"></ul>
+                </div>
+            </div>
+            
+            <!-- 4. Audio Calling Panel -->
+            <div class="chat-container" style="background: rgba(0, 0, 0, 0.15); padding: 15px; border-radius: 10px;">
+                <h3 style="color: rgb(255, 0, 0); margin-bottom: 15px;">HuME Voice Channel 🎙️</h3>
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <button id="startCallBtn" onclick="initiateCall()" style="background: #2ea85f; color: white; flex: 1; padding: 10px; cursor: not-allowed; border: none; border-radius: 5px;">Dial Out 📞</button>
+                    <button id="hangupBtn" onclick="hangupCall()" style="background: #ff4757; color: white; flex: 1; padding: 10px; cursor: not-allowed; border: none; border-radius: 5px;" disabled>Hang Up 🚫</button>
+                </div>
+                <p id="callStatus" style="color: #aaa; text-align: center; font-style: italic; font-size: 0.9rem; margin: 0;">Status: Idle</p>
+                
+                <audio id="localAudio" autoplay muted style="display:none;"></audio>
+                <audio id="remoteAudio" autoplay style="display:none;"></audio>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Inline Core Authentication Guard -->
+    <script>
+        if (!localStorage.getItem("token")) {
+            window.location.href = "login.html";
+        }
+
+        function logout() {
+            localStorage.removeItem("token");
+            window.location.href = "login.html";
+        }
+    </script>
+
+    <!-- ====================================================================== -->
+    <!-- MASTER SCRIPT EXECUTIONS ARRAY (DEFINED ONCE, IN CRITICAL ORDER)       -->
+    <!-- ====================================================================== -->
+    
+    <!-- Step 1: External Socket Infrastructure Dependency -->
+    <script src="http://localhost:5000/socket.io/socket.io.js"></script>
+
+    <!-- Step 2: Global Profile Identity Core Layer -->
+    <script src="js/authCheck.js"></script>
+
+    <!-- Step 3: Social App Feature Engine Scripts -->
+    <script src="js/upload.js"></script>
+    <script src="js/feed.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/call.js"></script>
+
+</body>
+</html>

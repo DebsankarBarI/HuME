@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HuME - Admin Control Dashboard 🛡️</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+    <div class="navbar">
+        <h2 id="logo">Hu♡ME❤️</h2>
+        <h2 class="AText"> Admin Feed👩‍💻 </h2>
+        <button onclick="window.location.href='home.html'" id="logout-btn">Admin ♡ logout</button>
+    </div>
+
+    <div class="main-container">
+        <!-- User Management Panel -->
+        <div class="admin-box">
+            <h3>Registered Users Accounts</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="user-table-body">
+                    <!-- Dynamic user records populate here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

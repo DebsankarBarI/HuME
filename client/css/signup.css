@@ -1,0 +1,67 @@
+body{
+    /* background:url("https://wallpapershome.com/images/pages/pic_h/29456.jpg"); */
+    background-color:#010101;
+    background-size:cover;
+}
+#logo{
+    color:rgba(255, 255, 255, 0.981);
+    margin-left: 30px;
+}
+.container{
+    height: 400px;
+    width:330px;
+    background-color: rgba(0, 0, 0, 0);
+    margin-left: 550px;
+    margin-top: 200px;
+    border-radius: 20px;
+    transition: 1s; 
+}
+.container:hover{
+     transform: scale(1.1);
+}
+
+input{
+    background: transparent;
+    height:30px;
+    width:260px;
+    margin-left: 10px;
+    margin-top: 20px;
+    border-radius: 10px;
+    color:#fff;
+    
+}
+input:hover{
+    transform: scale(1.1);
+    margin-left: 25px;
+    background: rgba(255, 192, 203, 0);
+}
+
+button{
+    background:#f9bf03fe;
+    height:32px;
+    width:170px;
+    margin-top: 30px;
+    margin-left: 53px;
+    cursor: pointer;
+    border-radius: 4px;
+    border:none;
+}
+button:hover{
+    background: #fbcd01;
+}
+#signup{
+    color:#ffc108;
+    margin-left: 73px;
+}
+input::placeholder{
+    color:rgba(246, 249, 247, 0.734);
+    padding:3px;
+}
+p{
+    color:red;
+    margin-left: 20px;
+}
+#login{
+    color:#ffc108;
+    text-decoration:none;
+}

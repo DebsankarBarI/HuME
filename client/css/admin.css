@@ -1,0 +1,72 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background:url("https://wallpapershome.com/images/pages/pic_h/29456.jpg");
+    color: #f5f5f7;
+    display: flex;
+    background-repeat: no-repeat; 
+    flex-direction: column;
+    height: clamp(100dvh, 100%, 100dvh);
+    max-height: 100dvh;
+    background-size: cover;
+    background-attachment: fixed;
+    /* overflow: hidden; */
+    
+}
+
+.AText{
+    color:#333;
+    margin-top: 30px;
+    margin-left: 30px;
+}
+ .admin-box { 
+    background: #22222230;
+     padding: 20px;
+     border-radius: 10px; 
+     margin-bottom: 20px;
+     margin-top: 40px;
+     }
+         table {
+             width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 15px; 
+        }
+        th, td { 
+            padding: 12px;
+             border: 1px solid #333;
+              text-align: left;
+             }
+        th {
+             background-color: #3485a351; 
+             color: #ff4757; 
+            }
+        .action-btn {
+             background: #ff4757; 
+             color: white; border: none; 
+             padding: 6px 12px; cursor: pointer; 
+             border-radius: 4px; 
+            }
+        .action-btn:hover { 
+            background: #ff6b81; 
+        }
+
+#logout-btn{
+    background:#ff6b81;
+    height: 40px;
+    width: 130px;
+    margin-left: 1370px;
+    cursor:pointer;
+    border: none;
+    border-radius: 5px;
+    color:#263539;
+    font-size:.9rem;
+}
+
+#logo{
+    margin-left:30px;
+}

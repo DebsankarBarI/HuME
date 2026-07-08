@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HuME - My Profile</title>
+    <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+
+<h2 id="logo">Hu♡ME❤️</h2>
+
+<div class="container">
+    <div class="profile-card">
+        
+        <div class="avatar" id="profile-avatar">👤</div>
+        
+        <input type="file" id="avatar-file-input" accept="image/*" style="display: none;" onchange="uploadAvatar()">
+        <button onclick="document.getElementById('avatar-file-input').click()" style="background: none; border: none; color: #007bff; cursor: pointer; font-size: 0.85rem; margin-bottom: 15px; font-weight: bold;">Change Picture 📷</button>
+
+        <h1 id="profile-username">Loading...</h1>
+        <p id="profile-email" style="color: #888; font-size: 0.9rem; margin-bottom: 15px;"></p>
+        <p class="bio-text" id="profile-bio">No bio added yet.</p>
+        
+        <hr style="border-color: #222; margin: 20px 0;">
+        
+        <div id="bio-edit-box" style="margin-top: 10px; display: none; gap: 10px; justify-content: center; align-items: center; margin-bottom: 15px;">
+            <input type="text" id="new-bio-input" placeholder="Update your bio...">
+            <button onclick="saveBio()" style="padding: 12px 20px; border-radius: 8px; background: #582ed5; color: white; border: none; cursor: pointer; font-weight: bold;">Save</button>
+        </div>
+
+        <button id="editBioBtn" onclick="toggleBioEdit()" class="nav-btn" style="background: #007bff; border: none;">Update Bio</button>
+        <button class="nav-btn" onclick="window.location.href='home.html'">Back to Home Page</button>
+    </div>
+</div>
+
+<script src="js/profile.js"></script>
+</body>
+</html>

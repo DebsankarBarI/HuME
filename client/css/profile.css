@@ -1,0 +1,104 @@
+ body {
+    /* background: url("https://wallpapershome.com/images/pages/pic_h/29456.jpg"); */
+    background-color: #010101;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+#logo {
+    color: rgb(252, 249, 249);
+    margin: 20px 0 0 30px;
+    font-size: 2rem;
+}
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 20px;
+}
+
+.profile-card { 
+    text-align: center; 
+    padding: 30px;
+    background: rgba(24, 24, 28, 0.92);
+    border: 1px solid #222;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+
+}
+
+/* Avatar container constraint */
+.avatar {
+    width: 110px; 
+    height: 110px;
+    border-radius: 50%; 
+    background: #222; 
+    margin: 0 auto 15px;
+    display: flex; 
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem; 
+    border: 3px solid #007bff;
+    overflow: hidden; /* Keeps incoming images perfectly round */
+}
+
+/* Forces any dynamically generated images to fill the circle smoothly */
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #220;
+    display: block;
+}
+
+#profile-username {
+    color: #12b1dd;
+    margin: 10px 0 5px;
+    font-size: 1.8rem;
+}
+
+.bio-text { 
+    color: #e8e39e;
+    font-style: italic; 
+    margin: 15px 0 25px;
+    font-size: 1.05rem;
+    line-height: 1.4;
+}
+
+.nav-btn { 
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    background: #2a2a30; 
+    color: #fff; 
+    border: 1px solid #444; 
+    cursor: pointer; 
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+    background: #3a3a42;
+    border-color: #666;
+}
+
+#new-bio-input {
+    width: 70%; 
+    padding: 12px; 
+    background: #111; 
+    border: 1px solid #333; 
+    color: #fff; 
+    border-radius: 8px; 
+    outline: none;
+}
