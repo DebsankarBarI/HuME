@@ -1,4 +1,6 @@
- <!DOCTYPE html>
+
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,17 +9,14 @@
 </head>
 <body>
 
-    <!-- Top Navigation Bar -->
     <div class="navbar">
         <h1 id="logo">Hu♡ME❤️</h1>
         <button onclick="logout()" class="logout-btn">Logout</button>
         <button onclick="window.location.href='profile.html'" class="profile-btn">My Profile</button>
     </div>
 
-    <!-- Main Content Layout Split -->
     <div class="main-container" style="display: flex; gap: 25px; align-items: flex-start; max-width: 1400px; margin: 0 auto; padding: 20px;">
         
-        <!-- LEFT COLUMN: Post Creation & Feed Stream -->
         <div class="left-main-content" style="flex: 2;">
             <div class="upload-section">
                 <h3>Create a New Post</h3>
@@ -34,19 +33,23 @@
             </div>
         </div>
 
-        <!-- RIGHT COLUMN: Widgets Panel (Suggestions, Chat, Voice Channel) -->
-        <div class="right-widgets-sidebar" style="flex: 1; display: flex; flex-direction: column; gap: 20px;">
+        <div class="right-widgets-sidebar" style="flex: 1; display: flex; flex-direction: column; gap: 20px; min-width: 320px;">
             
-            <!-- 1. Dynamic Suggested Accounts List -->
-            <div class="suggestions-box" style="padding: 15px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+            <div class="suggestions-box" style="padding: 15px; background: #101013; border-radius: 10px;">
                 <h3 style="color: #fff; margin-bottom: 15px; font-size: 1.1rem;">✨ Suggested Accounts</h3>
-                <div id="suggested-users"><!-- Loaded dynamically via feed.js --></div>
+                <div id="suggested-users"></div>
             </div>
 
-            <!-- 2. Chat Box UI -->
+            <div class="friends-box" style="padding: 15px; background: #013100; border-radius: 10px;">
+                <h3 style="color: #fff25e; margin-bottom: 15px; font-size: 1.1rem;"> Chat with Friend 💬</h3>
+                <div id="mutual-friends-list">
+                    <p style="color:#777; font-size:0.85rem; padding:5px;">Follow each other to unlock direct chat!</p>
+                </div>
+            </div>
+
             <div class="chat-wrapper" style="display: flex; flex-direction: column; gap: 15px;">
-                <div class="chat-container" style="background: rgba(0, 0, 0, 0.15); padding: 15px; border-radius: 10px;">
-                    <h3>HuME Live Global Chat 💬</h3>
+                <div class="chat-container" style="background: #101013; padding: 15px; border-radius: 10px;">
+                    <h3>HuME Group Chat 💬</h3>
                     <div id="chat-window">
                         <div id="output"></div>
                     </div>
@@ -56,21 +59,19 @@
                     </div>
                 </div>
 
-                <!-- 3. Presence Directory Panel -->
                 <div class="online-panel" style="background: #2222227d; padding: 20px; border-radius: 10px;">
                     <h3 style="color: #2ed573; font-size: 1.1rem; margin-bottom: 15px;">Online Active 💚</h3>
                     <ul id="user-list" style="list-style: none; padding: 0; margin: 0; color: #2da0b7;"></ul>
                 </div>
             </div>
             
-            <!-- 4. Audio Calling Panel -->
-            <div class="chat-container" style="background: rgba(0, 0, 0, 0.15); padding: 15px; border-radius: 10px;">
-                <h3 style="color: rgb(255, 0, 0); margin-bottom: 15px;">HuME Voice Channel 🎙️</h3>
+            <div class="chat-container" style="background: rgba(55, 8, 8, 0.195); padding: 15px; border-radius: 10px;">
+                <h3 style="color: rgb(255, 0, 0); margin-bottom: 15px;">HuME Voice Call 🎙️</h3>
                 <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                    <button id="startCallBtn" onclick="initiateCall()" style="background: #2ea85f; color: white; flex: 1; padding: 10px; cursor: not-allowed; border: none; border-radius: 5px;">Dial Out 📞</button>
-                    <button id="hangupBtn" onclick="hangupCall()" style="background: #ff4757; color: white; flex: 1; padding: 10px; cursor: not-allowed; border: none; border-radius: 5px;" disabled>Hang Up 🚫</button>
+                    <button id="startCallBtn" onclick="initiateCall()" style="background: #2ea85f; color: white; flex: 1; padding: 10px; cursor: pointer; border: none; border-radius: 5px;">Dial Out 📞</button>
+                    <button id="hangupBtn" onclick="hangupCall()" style="background: #ff4757; color: white; flex: 1; padding: 10px; cursor: pointer; border: none; border-radius: 5px;" disabled>Hang Up 🚫</button>
                 </div>
-                <p id="callStatus" style="color: #aaa; text-align: center; font-style: italic; font-size: 0.9rem; margin: 0;">Status: Idle</p>
+                <p id="callStatus" style="color: #eadddd; text-align: center; font-style: italic; font-size: 0.9rem; margin: 0;">Status: Idle</p>
                 
                 <audio id="localAudio" autoplay muted style="display:none;"></audio>
                 <audio id="remoteAudio" autoplay style="display:none;"></audio>
@@ -79,7 +80,29 @@
         </div>
     </div>
 
-    <!-- Inline Core Authentication Guard -->
+    <div id="private-chat-window" style="display: none; background: #0e0e14; border: 2px solid #ff5e62; border-radius: 12px; padding: 15px; width: 320px; position: fixed; bottom: 20px; right: 360px; z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,0.6);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 8px; margin-bottom: 10px;">
+            <h4 id="private-chat-title" style="color: #fff; margin: 0; font-size: 0.95rem;">Chat with User</h4>
+            <button onclick="closePrivateChat()" style="background: none; border: none; color: #ff334b; font-size: 1.1rem; font-weight: bold;">✕</button>
+        </div>
+        <div id="private-output" style="height: 180px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 6px; padding: 8px; margin-bottom: 10px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px;"></div>
+        <div style="display: flex; gap: 6px;">
+            <input type="text" id="private-msg-input" placeholder="Type a private message..." style="flex: 1; padding: 8px; font-size: 0.85rem; margin-bottom: 0;">
+            <button onclick="sendPrivateMessage()" style="background: #ff334b; color: white; border: none; padding: 0 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold;">Send</button>
+        </div>
+    </div>
+
+    <div id="likes-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); z-index: 10000; backdrop-filter: blur(5px); justify-content: center; align-items: center;">
+        <div style="background: #18181c; border: 1px solid #363642; border-radius: 16px; width: 100%; max-width: 360px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #24242b; padding-bottom: 12px; margin-bottom: 15px;">
+                <h3 style="color: #fff; font-size: 1.1rem; margin: 0;">❤️ Liked By</h3>
+                <button onclick="closeLikesModal()" style="background: none; border: none; color: #ff334b; font-size: 1.2rem; font-weight: bold; cursor: pointer;">✕</button>
+            </div>
+            <div id="likes-modal-list" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 5px;">
+                </div>
+        </div>
+    </div>
+
     <script>
         if (!localStorage.getItem("token")) {
             window.location.href = "login.html";
@@ -91,17 +114,8 @@
         }
     </script>
 
-    <!-- ====================================================================== -->
-    <!-- MASTER SCRIPT EXECUTIONS ARRAY (DEFINED ONCE, IN CRITICAL ORDER)       -->
-    <!-- ====================================================================== -->
-    
-    <!-- Step 1: External Socket Infrastructure Dependency -->
     <script src="http://localhost:5000/socket.io/socket.io.js"></script>
-
-    <!-- Step 2: Global Profile Identity Core Layer -->
     <script src="js/authCheck.js"></script>
-
-    <!-- Step 3: Social App Feature Engine Scripts -->
     <script src="js/upload.js"></script>
     <script src="js/feed.js"></script>
     <script src="js/chat.js"></script>

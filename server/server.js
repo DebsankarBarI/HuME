@@ -352,6 +352,148 @@
 
 
 
+// const express = require("express");
+// const mongoose = require("mongoose");
+// const cors = require("cors");
+// const http = require("http");
+// const { Server } = require("socket.io");
+// require("dotenv").config();
+
+// // ==========================================
+// // 1. IMPORT DATA MODELS FIRST
+// // ==========================================
+// const User = require("./models/User");
+// const Post = require("./models/Post");
+// const Message = require("./models/Message");
+
+// // ==========================================
+// // 2. IMPORT ROUTERS
+// // ==========================================
+// const authRoutes = require("./routes/auth");
+// const postRoutes = require("./routes/post");
+// const adminRoutes = require("./routes/admin");
+
+// const app = express();
+// const server = http.createServer(app);
+
+// // Setup Socket.io with CORS allowed
+// const io = new Server(server, {
+//     cors: {
+//         origin: "*", 
+//         methods: ["GET", "POST"]
+//     }
+// });
+
+// // ==========================================
+// // 3. EXPRESS MIDDLEWARES & STATIC ROUTES
+// // ==========================================
+// app.use(express.json());
+// app.use(cors());
+// app.use("/uploads", express.static("uploads"));
+
+// // ==========================================
+// // 4. API PIPELINES
+// // ==========================================
+// app.get("/", (req, res) => {
+//     res.send("HuME Backend Running 🚀");
+// });
+// app.use("/api/auth", authRoutes);
+// app.use("/api/post", postRoutes);
+// app.use("/api/admin", adminRoutes);
+
+// // ==========================================
+// // 5. DATABASE CONNECTION
+// // ==========================================
+// mongoose.connect(process.env.MONGO_URI)
+// .then(() => {
+//     console.log("✅ MongoDB Connected Successfully");
+// })
+// .catch((err) => {
+//     console.log("MongoDB Connection Error:", err);
+// });
+
+// // ==========================================
+// // 6. SINGLE UNIFIED SOCKET.IO MAINLINE ENGINE
+// // ==========================================
+// let onlineUsers = {}; // Presence tracking dictionary
+
+// io.on("connection", async (socket) => {
+//     console.log(`👤 User Connected: ${socket.id}`);
+
+//     // A. Chat History Retrieval Sequence
+//     try {
+//         const chatHistory = await Message.find().sort({ createdAt: -1 }).limit(20);
+//         socket.emit("chat_history", chatHistory.reverse());
+//     } catch (err) {
+//         console.error("Failed to load chat history:", err);
+//     }
+
+//     // B. Presence Declaration
+//     socket.on("register_user", (username) => {
+//         onlineUsers[socket.id] = username;
+//         io.emit("update_user_list", Object.values(onlineUsers));
+//     });
+
+//     // C. Global Chat Channel Persistence & Broadcaster (Safely nested inside connection block!)
+//     socket.on("send_message", async (data) => {
+//         try {
+//             const senderUser = await User.findOne({ username: data.sender });
+//             if (!senderUser) return;
+
+//             const newMessage = new Message({
+//                 sender: data.sender,
+//                 text: data.text,
+//                 time: data.time
+//             });
+//             await newMessage.save();
+//             io.emit("receive_message", data);
+//         } catch (err) {
+//             console.error("Message save aborted:", err);
+//         }
+//     });
+
+//     // D. WebRTC Audio Signaling Pipelines
+//     socket.on("call-user", (data) => {
+//         socket.broadcast.emit("incoming-call", {
+//             from: socket.id,
+//             offer: data.offer
+//         });
+//     });
+
+//     socket.on("make-answer", (data) => {
+//         socket.broadcast.emit("call-answered", {
+//             to: data.to,
+//             answer: data.answer
+//         });
+//     });
+
+//     socket.on("ice-candidate", (data) => {
+//         socket.broadcast.emit("ice-candidate", data.candidate);
+//     });
+
+//     // E. Disconnect Lifecycles Cleanup
+//     socket.on("disconnect", () => {
+//         console.log(`❌ User Disconnected: ${socket.id}`);
+//         delete onlineUsers[socket.id];
+//         io.emit("update_user_list", Object.values(onlineUsers));
+//     });
+// });
+
+// // ==========================================
+// // 7. LISTEN ON ENVIRONMENT PORTS
+// // ==========================================
+// const PORT = process.env.PORT || 5000;
+// server.listen(PORT, () => {
+//     console.log(`🚀 Master Server cleanly running on port ${PORT}`);
+// });
+
+
+
+
+
+
+
+//....
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -420,7 +562,7 @@ let onlineUsers = {}; // Presence tracking dictionary
 io.on("connection", async (socket) => {
     console.log(`👤 User Connected: ${socket.id}`);
 
-    // A. Chat History Retrieval Sequence
+    // A. Global Group Chat History Retrieval Sequence
     try {
         const chatHistory = await Message.find().sort({ createdAt: -1 }).limit(20);
         socket.emit("chat_history", chatHistory.reverse());
@@ -434,7 +576,7 @@ io.on("connection", async (socket) => {
         io.emit("update_user_list", Object.values(onlineUsers));
     });
 
-    // C. Global Chat Channel Persistence & Broadcaster (Safely nested inside connection block!)
+    // C. ROUTE 1: Global Group Chat Stream Channel
     socket.on("send_message", async (data) => {
         try {
             const senderUser = await User.findOne({ username: data.sender });
@@ -446,13 +588,53 @@ io.on("connection", async (socket) => {
                 time: data.time
             });
             await newMessage.save();
+            
+            // Broadcasts message to EVERYONE connected for the Group Chat
             io.emit("receive_message", data);
         } catch (err) {
-            console.error("Message save aborted:", err);
+            console.error("Group message save aborted:", err);
         }
     });
 
-    // D. WebRTC Audio Signaling Pipelines
+    // D. ROUTE 2: Secure One-to-One Private Chat Rooms
+    socket.on("join_private_room", (data) => {
+        // Creates a unique deterministic private channel string by combining both IDs alphabetically
+        const roomID = [data.senderId, data.receiverId].sort().join("_");
+        socket.join(roomID);
+        console.log(`🔒 Secure One-to-One Private Room Established: ${roomID}`);
+    });
+
+    socket.on("send_private_message", (data) => {
+        const roomID = [data.senderId, data.receiverId].sort().join("_");
+        
+        // Emits private packet ONLY to the two distinct users inside that secure room ID
+        io.to(roomID).emit("receive_private_message", {
+            sender: data.sender,
+            text: data.text,
+            time: data.time
+        });
+    });
+
+    // ==========================================
+    // NEW FEATURE: LIVE ALERTS & NOTIFICATIONS
+    // ==========================================
+    // Register individual user notification session channel mapping
+    socket.on("register_notification_session", (userId) => {
+        socket.join(`user_alerts_${userId}`);
+        console.log(`|-- Bound Notification Channel for User ID: ${userId}`);
+    });
+
+    // Central alert notification broadcast coordinator
+    socket.on("send_live_notification", (data) => {
+        io.to(`user_alerts_${data.targetUserId}`).emit("receive_live_notification", {
+            type: data.type,       // 'like', 'comment', or 'follow'
+            sender: data.sender,   // Username triggering the event
+            message: data.message, // Description string
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+    });
+
+    // E. WebRTC Audio Signaling Pipelines
     socket.on("call-user", (data) => {
         socket.broadcast.emit("incoming-call", {
             from: socket.id,
@@ -471,7 +653,7 @@ io.on("connection", async (socket) => {
         socket.broadcast.emit("ice-candidate", data.candidate);
     });
 
-    // E. Disconnect Lifecycles Cleanup
+    // F. Disconnect Lifecycles Cleanup
     socket.on("disconnect", () => {
         console.log(`❌ User Disconnected: ${socket.id}`);
         delete onlineUsers[socket.id];
@@ -486,13 +668,3 @@ const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
     console.log(`🚀 Master Server cleanly running on port ${PORT}`);
 });
-
-
-
-
-
-
-
-
-
-//...

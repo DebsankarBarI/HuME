@@ -1,4 +1,4 @@
- const upload = require("../middleware/upload");
+const upload = require("../middleware/upload");
 const express = require("express");
 const Post = require("../models/Post");
 
@@ -46,37 +46,50 @@ router.post("/upload", upload.single("image"), async (req, res) => {
     }
 });
 
-// 3. Get All Posts (Cleaned up duplicate, now populated with usernames)
+// 3. Get All Posts (UPDATED: Fully populated with usernames, avatars, and likes array profiles)
 router.get("/all", async (req, res) => {
     try {
         const posts = await Post.find()
-            .populate("userId", "username")
+            .populate("userId", "username profilePic") // Fetch post author profile details
+            .populate("likes", "username profilePic")  // NEW: Fetch details of users who liked it!
+            .populate("comments.userId", "username profilePic")
             .sort({ createdAt: -1 });
-
         res.json(posts);
     } catch (error) {
-        res.status(500).json(error);
+        res.status(500).json({ error: "Failed to load posts repository streams" });
     }
 });
 
-// 4. Like / Unlike a Post
+// 4. Like / Unlike a Post (OPTIMIZED: Now populates and passes the updated post back)
 router.put("/:id/like", async (req, res) => {
     try {
-        const post = await Post.findById(req.params.id);
         const { userId } = req.body;
-
         if (!userId || userId === "") {
             return res.status(400).json({ message: "Invalid User ID submission" });
         }
 
-        if (!post.likes.includes(userId)) {
-            // Add the user's ID to the likes array
-            await post.updateOne({ $push: { likes: userId } });
-            res.status(200).json({ message: "Post liked!" });
+        const postCheck = await Post.findById(req.params.id);
+        if (!postCheck) return res.status(404).json({ message: "Post not found" });
+
+        let updatedPost;
+        if (!postCheck.likes.includes(userId)) {
+            // Like post and return the newly populated state array
+            updatedPost = await Post.findByIdAndUpdate(
+                req.params.id,
+                { $push: { likes: userId } },
+                { new: true }
+            ).populate("userId", "username profilePic").populate("likes", "username profilePic");
+            
+            res.status(200).json({ message: "Post liked!", post: updatedPost });
         } else {
-            // Remove the user's ID if they click it again (Unlike)
-            await post.updateOne({ $pull: { likes: userId } });
-            res.status(200).json({ message: "Post unliked!" });
+            // Unlike post and return the clean updated state array
+            updatedPost = await Post.findByIdAndUpdate(
+                req.params.id,
+                { $pull: { likes: userId } },
+                { new: true }
+            ).populate("userId", "username profilePic").populate("likes", "username profilePic");
+            
+            res.status(200).json({ message: "Post unliked!", post: updatedPost });
         }
     } catch (error) {
         res.status(500).json(error);
